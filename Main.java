@@ -1,33 +1,40 @@
-import java.util.ArrayList;
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 
 public class Main {
-    public static ArrayList<User> users = new ArrayList<>();
-    public static ArrayList<Event> events = new ArrayList<>();
-    public static ArrayList<Booking> bookings = new ArrayList<>();
-    public static BookingManager bookingManager;
+    public static BookingManager bookingManager = new BookingManager();
+
+    public static ArrayList<User> allUsers = new ArrayList<User>();
 
     public static void main(String[] args) {
+
         DataLoader loader = new DataLoader();
-        SystemState state = loader.loadSystemState();
+        SystemState loadedState = loader.loadSystemState();
 
-        if (loadedState != null) {
-            allUsers = loadedState.allUsers;
-            bookingManager.allEvents = loadedState.allEvents;
-            bookingManager.allBookings = loadedState.allBookings;
-            bookingManager.nextBookingId = loadedState.nextBookingId;
-        }
+    if (loadedState != null) {
+        allUsers = loadedState.allUsers;
+        bookingManager.allEvents = loadedState.allEvents;
+        bookingManager.allBookings = loadedState.allBookings;
+        bookingManager.nextBookingId = loadedState.nextBookingId;
+}
 
+       
         JFrame mainFrame = new JFrame("Campus Event Booking System - Phase 1");
-        // intercept the close button to run DataSaver before exiting, basically an
-        // autosave feature
+        //intercept the close button to run DataSaver before exiting, basically an autosave feature
         mainFrame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         mainFrame.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent windowEvent) {
                 DataSaver saver = new DataSaver(); // save the system state before exiting
-                saver.saveSystemState(allUsers, bookingManager.allEvents, bookingManager.allBookings);
+                // Avoid wiping events/bookings if they failed to load (empty lists)
+                saver.saveUsers(allUsers);
+                if (bookingManager.allEvents != null && bookingManager.allEvents.size() > 0) {
+                    saver.saveEvents(bookingManager.allEvents);
+                }
+                if (bookingManager.allBookings != null && bookingManager.allBookings.size() > 0) {
+                    saver.saveBookings(bookingManager.allBookings);
+                }
                 System.exit(0);
             }
         });
